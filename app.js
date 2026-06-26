@@ -133,6 +133,8 @@ const tableBody = document.getElementById('table-body');
 // DOM Elements for Action Plan Tab
 const tabBtnDashboard = document.getElementById('tab-btn-dashboard');
 const tabBtnActions = document.getElementById('tab-btn-actions');
+const tabBtnOtherActions = document.getElementById('tab-btn-other-actions');
+const viewOtherActions = document.getElementById('view-other-actions');
 const viewDashboard = document.getElementById('view-dashboard');
 const viewActions = document.getElementById('view-actions');
 
@@ -240,14 +242,9 @@ if (storedActions) {
 }
 
     // Load Theme Preference
-    const storedTheme = localStorage.getItem('dashboard_theme');
-    if (storedTheme === 'light') {
-        document.body.classList.remove('dark-theme');
-        document.body.classList.add('light-theme');
-    } else {
-        document.body.classList.add('dark-theme');
-        document.body.classList.remove('light-theme');
-    }
+    document.body.classList.remove('dark-theme');
+    document.body.classList.add('light-theme');
+    localStorage.setItem('dashboard_theme', 'light');
 
     // Initialize Tabs Listeners
     setupTabs();
@@ -264,17 +261,35 @@ function setupTabs() {
     tabBtnDashboard.addEventListener('click', () => {
         tabBtnDashboard.classList.add('active');
         tabBtnActions.classList.remove('active');
+        tabBtnOtherActions.classList.remove('active');
+
         viewDashboard.classList.remove('hidden');
         viewActions.classList.add('hidden');
-        updateCharts(); // Force Chart.js refit on show
-    });
+        viewOtherActions.classList.add('hidden');
+
+        updateCharts();
+        });
 
     tabBtnActions.addEventListener('click', () => {
         tabBtnActions.classList.add('active');
         tabBtnDashboard.classList.remove('active');
+        tabBtnOtherActions.classList.remove('active');
+
         viewActions.classList.remove('hidden');
         viewDashboard.classList.add('hidden');
-        renderActionTable(); // Render action view when loaded
+        viewOtherActions.classList.add('hidden');
+
+        renderActionTable();
+    });
+
+    tabBtnOtherActions.addEventListener('click', () => {
+        tabBtnOtherActions.classList.add('active');
+        tabBtnDashboard.classList.remove('active');
+        tabBtnActions.classList.remove('active');
+
+        viewOtherActions.classList.remove('hidden');
+        viewDashboard.classList.add('hidden');
+        viewActions.classList.add('hidden');
     });
 }
 
@@ -923,3 +938,32 @@ importFileInput.addEventListener('change', (e) => {
 
 // Initialize on load
 window.addEventListener('DOMContentLoaded', initApp);
+
+const btnAddOtherAction = document.getElementById("btn-add-other-action");
+
+if (btnAddOtherAction) {
+    btnAddOtherAction.addEventListener("click", () => {
+
+        const accion = prompt("Ingrese la nueva acción:");
+
+        if (!accion || accion.trim() === "") return;
+
+        const tbody = document.getElementById("other-actions-body");
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${accion}</td>
+            <td class="text-center">
+                <button class="btn-icon delete-btn">🗑️</button>
+            </td>
+        `;
+
+        row.querySelector(".delete-btn").addEventListener("click", () => {
+            row.remove();
+        });
+
+        tbody.appendChild(row);
+
+    });
+}

@@ -15,7 +15,7 @@
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body class="dark-theme">
+<body class="light-theme">
     <div class="app-container">
         <!-- HEADER -->
         <header class="main-header animate-fade-in">
@@ -64,6 +64,10 @@
             <button id="tab-btn-actions" class="tab-btn">
                 <i data-lucide="shield-alert"></i>
                 <span>Plan de Mitigación y Acción</span>
+            </button>
+            <button id="tab-btn-other-actions" class="tab-btn">
+            <i data-lucide="list-checks"></i>
+            <span>Otras Acciones</span>
             </button>
         </nav>
 
@@ -275,6 +279,32 @@
         </div>
     </div>
 
+    <div id="view-other-actions" class="tab-view hidden">
+    <section class="content-card table-section">
+        <div class="card-header">
+            <h2>Otras Acciones a Realizar</h2>
+            <button id="btn-add-other-action" class="btn btn-primary">
+                <i data-lucide="plus-circle"></i>
+                <span>Nueva Acción</span>
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="dashboard-table">
+                <thead>
+                 <tr>
+                 <th>Acción</th>
+                 <th class="text-center">Acciones</th>
+                 </tr>
+                </thead>
+
+                <tbody id="other-actions-body"></tbody>
+                <tbody id="other-actions-body"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
     <!-- ADD/EDIT MODAL -->
     <div id="floor-modal" class="modal-overlay hidden">
         <div class="modal-box animate-scale-up">
@@ -395,5 +425,6 @@
 
     <!-- App Logic -->
     <script src="app.js"></script>
+
 </body>
 </html>
