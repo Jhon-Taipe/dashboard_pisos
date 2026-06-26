@@ -27,7 +27,7 @@ const defaultData =  [
         {
             "id": 4,
             "piso": "3°",
-            "ap": 1,
+            "ap": 2,
             "oficinas": "Laboratorio de computo (Punto de red)",
             "estado": "moderado",
             "avance": 0
@@ -81,7 +81,7 @@ const defaultActions = [
             "piso": "1°",
             "riesgo": "critico",
             "incidencia": "Navegacion Lenta y Perdida de conexión",
-            "accion": "Compra e instalación de 3 AP\nReubicación de 1 AP\nActualizón de Fireware de las AP",
+            "accion": "Compra e instalación de 3 AP\nReubicación de 1 AP\nActualizón de firmware de las AP",
             "estado": "en_ejecucion",
             "fecha": "2026-07-10"
         },
@@ -121,9 +121,21 @@ const defaultActions = [
         }
 ];
 
+const defaultOtherActions = [
+    {
+        id: 1,
+        accion: "Actualización del firewall"
+    },
+    {
+        id: 2,
+        accion: "Adquisición de AP"
+    }
+];
+
 // App State
 let floorsData = [];
 let actionsData = [];
+let otherActionsData = [];
 let chartAPInstance = null;
 let chartProgressInstance = null;
 
@@ -221,6 +233,8 @@ function initApp() {
 
     // Load local storage for actions
     const storedActions = localStorage.getItem('action_plan_data');
+    
+    
 
 if (storedActions) {
     try {
@@ -241,6 +255,25 @@ if (storedActions) {
     saveToLocalStorage();
 }
 
+const storedOtherActions = localStorage.getItem('other_actions_data');
+
+if (storedOtherActions) {
+    try {
+        otherActionsData = JSON.parse(storedOtherActions);
+
+        if (!Array.isArray(otherActionsData) || otherActionsData.length === 0) {
+            otherActionsData = JSON.parse(JSON.stringify(defaultOtherActions));
+            saveToLocalStorage();
+        }
+
+    } catch (e) {
+        otherActionsData = JSON.parse(JSON.stringify(defaultOtherActions));
+        saveToLocalStorage();
+    }
+} else {
+    otherActionsData = JSON.parse(JSON.stringify(defaultOtherActions));
+    saveToLocalStorage();
+}
     // Load Theme Preference
     document.body.classList.remove('dark-theme');
     document.body.classList.add('light-theme');
@@ -296,6 +329,10 @@ function setupTabs() {
 function saveToLocalStorage() {
     localStorage.setItem('floors_dashboard_data', JSON.stringify(floorsData));
     localStorage.setItem('action_plan_data', JSON.stringify(actionsData));
+    localStorage.setItem(
+    'other_actions_data',
+    JSON.stringify(otherActionsData)
+);
 }
 
 // ==========================================================================
@@ -405,6 +442,7 @@ function updateUI() {
     renderTable();
     updateActionKPIs();
     renderActionTable();
+    renderOtherActions();
 }
 
 // ==========================================================================
@@ -966,4 +1004,21 @@ if (btnAddOtherAction) {
         tbody.appendChild(row);
 
     });
+}
+
+function renderOtherActions() {
+    const tbody = document.getElementById("other-actions-body");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = otherActionsData.map(item => `
+        <tr>
+            <td class="office-cell">${item.accion}</td>
+            <td class="text-center">
+                <button onclick="deleteOtherAction(${item.id})" class="btn-action btn-delete">
+                    🗑️
+                </button>
+            </td>
+        </tr>
+    `).join("");
 }
