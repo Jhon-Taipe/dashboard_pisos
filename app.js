@@ -1,15 +1,78 @@
 // Default dataset from the user's image
-const defaultData = [
-    { id: 1, piso: "1°", ap: 0, oficinas: "CAS, Vive continental, Éxito Estudiantil, Asesor front, Asesor CIE y Seguridad", estado: "bajo", avance: 100 },
-    { id: 2, piso: "Mezanine", ap: 2, oficinas: "Hub de Información, Coordinación de sede, Infraestructura de Obras, Psicologia, Gerencia y Topico", estado: "bajo", avance: 100 },
-    { id: 3, piso: "2°", ap: 2, oficinas: "2 aula de Teoria (A201 - A202)", estado: "moderado", avance: 100 },
-    { id: 4, piso: "3°", ap: 1, oficinas: "Laboratorio de computo (Punto de red)", estado: "critico", avance: 0 },
-    { id: 5, piso: "4°", ap: 2, oficinas: "2 aula de Teoria (A401 - A402)", estado: "moderado", avance: 0 },
-    { id: 6, piso: "5°", ap: 1, oficinas: "Laboratorio Multiproposito", estado: "critico", avance: 0 },
-    { id: 7, piso: "6°", ap: 3, oficinas: "Laboratorio de computo (WIFI)", estado: "critico", avance: 0 },
-    { id: 8, piso: "7°", ap: 2, oficinas: "Camara Gessel", estado: "critico", avance: 0 },
-    { id: 9, piso: "8°", ap: 2, oficinas: "Sala Docentes, Academicos, Cafetin", estado: "critico", avance: 40 }
-];
+const defaultData =  [
+        {
+            "id": 1,
+            "piso": "1°",
+            "ap": 0,
+            "oficinas": "CAS, Vive continental, Éxito Estudiantil, Asesor front, Asesor CIE y Seguridad",
+            "estado": "critico",
+            "avance": 100
+        },
+        {
+            "id": 2,
+            "piso": "Mezzanine",
+            "ap": 2,
+            "oficinas": "Hub de Información, Coordinación de sede, Infraestructura de Obras, Psicologia, Gerencia y Topico",
+            "estado": "critico",
+            "avance": 100
+        },
+        {
+            "id": 3,
+            "piso": "2°",
+            "ap": 2,
+            "oficinas": "2 aula de Teoria (A201 - A202)",
+            "estado": "bajo",
+            "avance": 100
+        },
+        {
+            "id": 4,
+            "piso": "3°",
+            "ap": 1,
+            "oficinas": "Laboratorio de computo (Punto de red)",
+            "estado": "moderado",
+            "avance": 0
+        },
+        {
+            "id": 5,
+            "piso": "4°",
+            "ap": 2,
+            "oficinas": "2 aula de Teoria (A401 - A402)",
+            "estado": "bajo",
+            "avance": 0
+        },
+        {
+            "id": 6,
+            "piso": "5°",
+            "ap": 1,
+            "oficinas": "Laboratorio Multiproposito",
+            "estado": "bajo",
+            "avance": 0
+        },
+        {
+            "id": 7,
+            "piso": "6°",
+            "ap": 3,
+            "oficinas": "Laboratorio de computo (WIFI)",
+            "estado": "moderado",
+            "avance": 0
+        },
+        {
+            "id": 8,
+            "piso": "7°",
+            "ap": 2,
+            "oficinas": "Camara Gessel",
+            "estado": "bajo",
+            "avance": 0
+        },
+        {
+            "id": 9,
+            "piso": "8°",
+            "ap": 2,
+            "oficinas": "Sala Docentes, Academicos, Cafetin",
+            "estado": "critico",
+            "avance": 40
+        }
+    ];
 
 // Default Actions Dataset matching floors
 const defaultActions = [
