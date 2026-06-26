@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Conectividad e Infraestructura</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="main-header animate-fade-in">
+            <div class="header-info">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i data-lucide="wifi"></i>
+                    </div>
+                    <div>
+                        <h1>Dashboard de Conectividad</h1>
+                        <p>Monitoreo de Infraestructura, Oficinas y Access Points por Piso</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn btn-secondary btn-icon" title="Cambiar tema">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+                <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                <button id="btn-import" class="btn btn-secondary" title="Importar Datos">
+                    <i data-lucide="upload"></i>
+                    <span>Importar</span>
+                </button>
+                <button id="btn-export" class="btn btn-secondary" title="Exportar Datos">
+                    <i data-lucide="download"></i>
+                    <span>Exportar</span>
+                </button>
+                <button id="btn-reset" class="btn btn-danger-outline" title="Restablecer a valores iniciales">
+                    <i data-lucide="rotate-ccw"></i>
+                    <span>Restablecer</span>
+                </button>
+                <button id="btn-add-floor" class="btn btn-primary">
+                    <i data-lucide="plus"></i>
+                    <span>Nuevo Piso</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- TAB NAVIGATION -->
+        <nav class="tab-navigation animate-fade-in" style="animation-delay: 0.05s;">
+            <button id="tab-btn-dashboard" class="tab-btn active">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Monitoreo de Conectividad</span>
+            </button>
+            <button id="tab-btn-actions" class="tab-btn">
+                <i data-lucide="shield-alert"></i>
+                <span>Plan de Mitigación y Acción</span>
+            </button>
+        </nav>
+
+        <!-- VIEW 1: MONITOREO DE CONECTIVIDAD (DASHBOARD) -->
+        <div id="view-dashboard" class="tab-view active">
+            <!-- KPI METRICS GRID -->
+            <section class="kpi-grid animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="kpi-card">
+                    <div class="kpi-icon color-blue">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Total Pisos</h3>
+                        <p id="kpi-total-floors" class="kpi-value">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-teal">
+                        <i data-lucide="router"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Total APs</h3>
+                        <p id="kpi-total-ap" class="kpi-value">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-green">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Avance Promedio</h3>
+                        <p id="kpi-avg-progress" class="kpi-value">0%</p>
+                        <div class="kpi-progress-bar">
+                            <div id="kpi-progress-fill" class="kpi-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-purple">
+                        <i data-lucide="building"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Total Oficinas</h3>
+                        <p id="kpi-total-offices" class="kpi-value">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MAIN CONTENT GRID -->
+            <div class="dashboard-content-grid">
+                
+                <!-- LEFT COLUMN: TABLE AND CONTROLS -->
+                <section class="content-card table-section animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-header">
+                        <h2>Detalle de Conectividad por Pisos</h2>
+                        <div class="search-filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search" class="search-icon"></i>
+                                <input type="text" id="search-input" placeholder="Buscar oficina, piso...">
+                            </div>
+                            <select id="filter-status" class="filter-select">
+                                <option value="todos">Todos los Resultados</option>
+                                <option value="bajo">Bajo</option>
+                                <option value="moderado">Moderado</option>
+                                <option value="critico">Crítico</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="dashboard-table" id="floors-table">
+                            <thead>
+                                <tr>
+                                    <th>Piso</th>
+                                    <th class="text-center">APs</th>
+                                    <th>Oficinas / Ambientes</th>
+                                    <th class="text-center">Impacto segun Incidencias</th>
+                                    <th>Avance de Mapa de Calor</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Table rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="no-results" class="no-results-view hidden">
+                        <i data-lucide="search-code"></i>
+                        <p>No se encontraron registros que coincidan con la búsqueda.</p>
+                    </div>
+                </section>
+
+                <!-- RIGHT COLUMN: CHARTS -->
+                <section class="charts-section animate-fade-in" style="animation-delay: 0.3s;">
+                    <div class="content-card chart-card">
+                        <div class="card-header">
+                            <h2>Access Points (APs) por Piso</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-ap"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="content-card chart-card">
+                        <div class="card-header">
+                            <h2>Progreso de Avance por Piso</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-progress"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- VIEW 2: PLAN DE MITIGACIÓN Y ACCIÓN -->
+        <div id="view-actions" class="tab-view hidden">
+            <!-- KPI FOR ACTION PLAN -->
+            <section class="kpi-grid animate-fade-in">
+                <div class="kpi-card">
+                    <div class="kpi-icon color-blue">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Acciones Totales</h3>
+                        <p id="kpi-action-total" class="kpi-value">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-red">
+                        <i data-lucide="alert-octagon"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Riesgo Crítico</h3>
+                        <p id="kpi-action-critico" class="kpi-value">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-orange">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Riesgo Moderado</h3>
+                        <p id="kpi-action-moderado" class="kpi-value">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon color-green">
+                        <i data-lucide="check-circle-2"></i>
+                    </div>
+                    <div class="kpi-details">
+                        <h3>Completadas</h3>
+                        <p id="kpi-action-completadas" class="kpi-value">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACTION TABLE CARD -->
+            <section class="content-card table-section animate-fade-in" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <h2>Mitigación de Incidencias por Piso</h2>
+                    <div class="search-filter-bar">
+                        <div class="search-input-wrapper">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="action-search-input" placeholder="Buscar incidencia, acción...">
+                        </div>
+                        <select id="action-filter-risk" class="filter-select">
+                            <option value="todos">Todos los Riesgos</option>
+                            <option value="critico">Crítico</option>
+                            <option value="moderado">Moderado</option>
+                            <option value="bajo">Bajo</option>
+                        </select>
+                        <select id="action-filter-status" class="filter-select">
+                            <option value="todos">Todos los Estados</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en_ejecucion">En Ejecución</option>
+                            <option value="completado">Completado</option>
+                        </select>
+                        <button id="btn-add-action" class="btn btn-primary">
+                            <i data-lucide="plus-circle"></i>
+                            <span>Nueva Acción</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="dashboard-table" id="actions-table">
+                        <thead>
+                            <tr>
+                                <th>Piso</th>
+                                <th class="text-center">Nivel Riesgo</th>
+                                <th>Incidencia Común</th>
+                                <th>Acción Correctiva a Realizar</th>
+                                <th class="text-center">Plazo Estimado</th>
+                                <th class="text-center">Estado Acción</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="action-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="action-no-results" class="no-results-view hidden">
+                    <i data-lucide="search-code"></i>
+                    <p>No se encontraron registros de mitigación coincidiendo con la búsqueda.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ADD/EDIT MODAL -->
+    <div id="floor-modal" class="modal-overlay hidden">
+        <div class="modal-box animate-scale-up">
+            <div class="modal-header">
+                <h3 id="modal-title">Editar Piso</h3>
+                <button id="modal-close" class="btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="floor-form">
+                <input type="hidden" id="field-id">
+                
+                <div class="form-group">
+                    <label for="field-piso">Piso</label>
+                    <input type="text" id="field-piso" required placeholder="Ej. 1°, Mezanine, 9°">
+                </div>
+
+                <div class="form-group">
+                    <label for="field-ap">Cantidad de Access Points (APs)</label>
+                    <input type="number" id="field-ap" min="0" required placeholder="Ej. 2">
+                </div>
+
+                <div class="form-group">
+                    <label for="field-oficinas">Oficinas / Ambientes (Separados por comas)</label>
+                    <textarea id="field-oficinas" rows="3" required placeholder="Ej. Aula A101, Biblioteca, Cafetería"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="field-estado">Resultado de Análisis</label>
+                        <select id="field-estado" required>
+                            <option value="bajo">Bajo</option>
+                            <option value="moderado">Moderado</option>
+                            <option value="critico">Crítico</option>
+                        </select>
+                    </div>
+                    <div class="form-group half-width">
+                        <label for="field-avance">Avance: <span id="label-avance-val">0%</span></label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="field-avance" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btn-modal-save" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ACTION PLAN MODAL -->
+    <div id="action-modal" class="modal-overlay hidden">
+        <div class="modal-box animate-scale-up">
+            <div class="modal-header">
+                <h3 id="action-modal-title">Editar Acción de Mitigación</h3>
+                <button id="action-modal-close" class="btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="action-form">
+                <input type="hidden" id="action-field-id">
+                
+                <div class="form-group">
+                    <label for="action-field-piso">Piso</label>
+                    <select id="action-field-piso" required>
+                        <!-- Options filled dynamically -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="action-field-riesgo">Nivel de Riesgo (Resultado Análisis)</label>
+                    <select id="action-field-riesgo" required>
+                        <option value="critico">Crítico</option>
+                        <option value="moderado">Moderado</option>
+                        <option value="bajo">Bajo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="action-field-incidencia">Incidencia Común / Problema Identificado</label>
+                    <textarea id="action-field-incidencia" rows="2" required placeholder="Ej. Pérdida de paquetes en hora pico, mala cobertura"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="action-field-accion">Acción Correctiva a Realizar</label>
+                    <textarea id="action-field-accion" rows="3" required placeholder="Ej. Instalar un AP de alta densidad, reubicar cableado de datos"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="action-field-fecha">Fecha Compromiso</label>
+                        <input type="date" id="action-field-fecha" required>
+                    </div>
+                    <div class="form-group half-width">
+                        <label for="action-field-estado">Estado de la Acción</label>
+                        <select id="action-field-estado" required>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en_ejecucion">En Ejecución</option>
+                            <option value="completado">Completado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btn-action-cancel" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btn-action-save" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-container hidden">
+        <p id="toast-message"></p>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
