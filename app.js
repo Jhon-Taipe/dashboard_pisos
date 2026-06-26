@@ -72,19 +72,53 @@ const defaultData =  [
             "estado": "critico",
             "avance": 40
         }
-    ];
+];
 
 // Default Actions Dataset matching floors
 const defaultActions = [
-    { id: 1, piso: "3°", riesgo: "critico", incidencia: "Desconexiones constantes en horas pico", accion: "Implementar balanceo de carga y priorizar tráfico educativo", fecha: "2026-07-15", estado: "pendiente" },
-    { id: 2, piso: "5°", riesgo: "critico", incidencia: "Señal débil por obstrucción estructural (paredes)", accion: "Reubicar el AP a la zona central y cablear equipos críticos", fecha: "2026-07-18", estado: "pendiente" },
-    { id: 3, piso: "6°", riesgo: "critico", incidencia: "Saturación en el canal debido a exceso de dispositivos (WIFI)", accion: "Reemplazar AP por un equipo Wi-Fi 6 de alta densidad", fecha: "2026-07-20", estado: "en_ejecucion" },
-    { id: 4, piso: "7°", riesgo: "critico", incidencia: "Interrupción de señal durante sesiones críticas de Cámara Gesell", accion: "Asignar QoS prioritaria de red a las MACs del laboratorio", fecha: "2026-07-22", estado: "pendiente" },
-    { id: 5, piso: "8°", riesgo: "critico", incidencia: "Cobertura deficiente en los extremos de la sala y cafetín", accion: "Agregar un AP adicional e inspeccionar potencia de antenas", fecha: "2026-07-25", estado: "en_ejecucion" },
-    { id: 6, piso: "2°", riesgo: "moderado", incidencia: "Saturación esporádica durante evaluaciones online", accion: "Coordinar evaluaciones alternadas o ampliar canales Wi-Fi", fecha: "2026-07-12", estado: "completado" },
-    { id: 7, piso: "4°", riesgo: "moderado", incidencia: "Interferencia de frecuencias con señales vecinas", accion: "Ajustar frecuencia de APs a canales libres de interferencia", fecha: "2026-07-12", estado: "completado" },
-    { id: 8, piso: "1°", riesgo: "bajo", incidencia: "Puntos ciegos menores en zona de Asesor front", accion: "Ajustar la potencia de transmisión del AP principal", fecha: "2026-07-10", estado: "completado" },
-    { id: 9, piso: "Mezanine", riesgo: "bajo", incidencia: "Sin incidencias reportadas", accion: "Realizar mantenimientos preventivos trimestrales", fecha: "2026-07-10", estado: "completado" }
+        {
+            "id": 1,
+            "piso": "1°",
+            "riesgo": "critico",
+            "incidencia": "Navegacion Lenta y Perdida de conexión",
+            "accion": "Compra e instalación de 3 AP\nReubicación de 1 AP\nActualizón de Fireware de las AP",
+            "estado": "en_ejecucion",
+            "fecha": "2026-07-10"
+        },
+        {
+            "id": 2,
+            "piso": "Mezzanine",
+            "riesgo": "critico",
+            "incidencia": "Navegacion Lenta y Perdida de conexión",
+            "accion": "Modificar la potencia de las antenas de los pisos superiores",
+            "estado": "en_ejecucion",
+            "fecha": "2026-07-01"
+        },
+        {
+            "id": 3,
+            "piso": "8°",
+            "riesgo": "critico",
+            "incidencia": "Navegacion Lenta y Perdida de conexión",
+            "accion": "Reubicación de AP ubicado en sala docentes al área Academica",
+            "estado": "en_ejecucion",
+            "fecha": "2026-07-10"
+        },
+        {
+            "id": 8,
+            "piso": "3°",
+            "riesgo": "moderado",
+            "incidencia": "Navegación lente dentro del Aula Virtual",
+            "accion": "Se esta revisando el caso con Infraestructura de TI",
+            "estado": "en_ejecucion"
+        },
+        {
+            "id": 9,
+            "piso": "6°",
+            "riesgo": "moderado",
+            "incidencia": "Perdida de conexión en las laptops",
+            "accion": "Se realizó la instalación de un 2do AP en el aula",
+            "estado": "completado"
+        }
 ];
 
 // App State
@@ -185,16 +219,25 @@ function initApp() {
 
     // Load local storage for actions
     const storedActions = localStorage.getItem('action_plan_data');
-    if (storedActions) {
-        try {
-            actionsData = JSON.parse(storedActions);
-        } catch (e) {
-            actionsData = [...defaultActions];
+
+if (storedActions) {
+    try {
+        actionsData = JSON.parse(storedActions);
+
+        // Si está vacío, vuelve a cargar los datos por defecto
+        if (!Array.isArray(actionsData) || actionsData.length === 0) {
+            actionsData = JSON.parse(JSON.stringify(defaultActions));
+            saveToLocalStorage();
         }
-    } else {
-        actionsData = [...defaultActions];
+
+    } catch (e) {
+        actionsData = JSON.parse(JSON.stringify(defaultActions));
         saveToLocalStorage();
     }
+} else {
+    actionsData = JSON.parse(JSON.stringify(defaultActions));
+    saveToLocalStorage();
+}
 
     // Load Theme Preference
     const storedTheme = localStorage.getItem('dashboard_theme');
